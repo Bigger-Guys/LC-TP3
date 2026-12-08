@@ -116,6 +116,38 @@ def _(B_max, math, mo, simula, tabela_md):
 
 
 @app.cell
+def _(B_max, mo, tabela_md):
+    def maximo_intermedio(n, M):
+        """Maior valor calculado (r+1, t+2, s+t) até ao overflow ou ao fim; devolve (máximo, houve_overflow)."""
+        r, s, t = 0, 1, 1
+        maximo = max(n, 1)
+        while s <= n:
+            novo_t = t + 2
+            maximo = max(maximo, r + 1, novo_t, s + novo_t)
+            if novo_t > M:
+                assert s + novo_t > M     # t+2 sozinho já dava volta: o teste s+t > M dispara primeiro
+            if s + novo_t > M:
+                return maximo, True
+            r, t = r + 1, novo_t
+            s += t
+        return maximo, False
+
+    linhas_bits = []
+    for largura_bits in range(2, 13, 2):
+        maximo_bits = 2**largura_bits - 1
+        pior = max(maximo_intermedio(n, maximo_bits)[0] for n in range(B_max(largura_bits) + 1))
+        assert pior < 2 ** (largura_bits + 2)
+        linhas_bits.append((largura_bits, maximo_bits, pior, 2 ** (largura_bits + 2) - 1, "✅"))
+    mo.md(r"""
+    **Verificação de que $w+2$ bits chegam em `BitVec`** (para todo $0\le n\le B_{\max}$, que cobre $B_{\max}$ e
+    $B_{\max}+1$): o maior valor intermédio calculado (`r+1`, `t+2`, `s+t`) cabe sempre em $w+2$ bits, e quando
+    `t+2` já excede $M$ o teste $s+t>M$ dispara primeiro.
+
+    """ + tabela_md(["w", "M", "maior valor intermédio", "máximo de w+2 bits", "cabe"], linhas_bits))
+    return
+
+
+@app.cell
 def _(mo):
     mo.md(r"""
     ## 2. O CFA
@@ -465,33 +497,51 @@ def _(mo):
 @app.cell
 def _(B_max, CFA, chcs_pos, chcs_pre, mo, spacer, tabela_md, valida_modelo):
     TIMEOUT_MS = 5_000
-    configuracoes = [("bv", 2), ("bv", 4), ("bv", 6), ("int", 2), ("int", 4)]
-    linhas_spacer = []
+    configuracoes = [("bv", 2), ("bv", 4), ("bv", 6), ("bv", 8),
+                     ("int", 2), ("int", 4), ("int", 6), ("int", 8), ("int", 10)]
+    linhas_spacer, respondeu_spacer, modelos_spacer = [], {}, {}
     for tipo_spacer, largura_spacer in configuracoes:
         for extra in (0, 1):
-            if extra == 1 and (largura_spacer == 6 or (tipo_spacer == "int" and largura_spacer == 4)):
-                continue
             cfa_spacer = CFA(largura_spacer, B_max(largura_spacer) + extra, tipo_spacer)
             for construir_sistema in (chcs_pre, chcs_pos):
                 sistema = construir_sistema(cfa_spacer)
                 resposta = spacer(sistema, TIMEOUT_MS)
-                nota = resposta["motivo"][:25]
+                esperado = "sat" if extra == 0 else "unsat"
+                nota = resposta["motivo"]
                 if resposta["res"] == "sat":
                     assert not valida_modelo(sistema, resposta["modelo"])
                     nota = "modelo válido ✅"
+                    if tipo_spacer == "bv" and largura_spacer in (2, 4):
+                        modelos_spacer[f"{tipo_spacer} w={largura_spacer}, B_max, {sistema.nome}"] = resposta["modelo"]
+                if resposta["res"] != "unknown":
+                    assert resposta["res"] == esperado, (tipo_spacer, largura_spacer, extra, sistema.nome)
+                respondeu_spacer.setdefault((tipo_spacer, largura_spacer), []).append(resposta["res"] != "unknown")
                 linhas_spacer.append((tipo_spacer, largura_spacer, "B_max" + ("+1" if extra else ""), sistema.nome,
-                                      resposta["res"], "sat" if extra == 0 else "unsat",
-                                      f"{resposta['tempo']:.2f}", nota))
-    mo.md(tabela_md(["tipo", "w", "B", "sistema", "resultado", "esperado", "tempo (s)", "nota"], linhas_spacer) + r"""
+                                      resposta["res"], esperado, f"{resposta['tempo']:.2f}", nota))
 
-    - **`BitVec`:** correto para $w=2,4$ (~1 s). Com $w=6$ responde `unknown` (limite de tempo): o invariante
-      $s=(r+1)^2$ obriga a raciocinar sobre multiplicadores de $O(w)$ bits.
-    - **`Int`:** a pós-condição ($r^2$) e o invariante $s=(r+1)^2$ são não-lineares: `unknown` mesmo com $w=2$ e $B_{\max}$.
-      Só há `unsat` quando existe um contra-exemplo curto. `unknown` não diz nada sobre a segurança do programa.
+    partes_resumo = []
+    for tipo_resumo, nome_resumo in (("bv", "BitVec"), ("int", "Int")):
+        larguras = [w for t, w in configuracoes if t == tipo_resumo]
+        responderam = [w for w in larguras if all(respondeu_spacer[(tipo_resumo, w)])]
+        falharam = [w for w in larguras if not all(respondeu_spacer[(tipo_resumo, w)])]
+        partes_resumo.append(f"`{nome_resumo}` respondeu (`sat`/`unsat`) até $w={max(responderam, default=0)}$"
+                             + (f" e deu `unknown` a partir de $w={min(falharam)}$" if falharam else ""))
+    resumo_spacer = (f"Medido com limite de {TIMEOUT_MS // 1000} s por consulta, em todas as linhas da tabela: "
+                     + "; ".join(partes_resumo) + ".")
+    em_bloco = lambda texto: mo.md("```\n" + texto + "\n```")
+    mo.vstack([
+        mo.md(tabela_md(["tipo", "w", "B", "sistema", "resultado", "esperado", "tempo (s)", "nota"], linhas_spacer)
+              + "\n\n- " + resumo_spacer + r"""
+    - Sempre que o Spacer responde, a resposta é a esperada (`sat` com $B_{\max}$, `unsat` com $B_{\max}+1$) e os
+      modelos `sat` são válidos cláusula a cláusula. O `unknown` é um limite de tempo e não diz nada sobre a
+      segurança do programa.
     - As fórmulas não-lineares não foram aproximadas. Onde o Spacer não responde, a segurança prova-se com
       invariantes escritos à mão e verificados (§5).
-    """)
-    return
+    - Os modelos devolvidos (uma asserção por local) para `BitVec` com $w=2,4$ estão nos painéis abaixo."""),
+        mo.accordion({nome: em_bloco("\n".join(f"{local}: {formula}" for local, formula in modelo.items()))
+                      for nome, modelo in modelos_spacer.items()}),
+    ])
+    return (resumo_spacer,)
 
 
 @app.cell
@@ -579,22 +629,27 @@ def _(z3):
 
 
 @app.cell
-def _(B_max, CFA, chcs_pos, chcs_pre, invariantes_pos, invariantes_pre, mo, tabela_md, valida_modelo):
-    linhas_maos = []
+def _(B_max, CFA, chcs_pos, chcs_pre, invariantes_pos, invariantes_pre, mo, tabela_md, time, valida_modelo):
+    linhas_maos, tempos_maos = [], []
     for tipo_maos, larguras_maos in (("bv", (2, 4, 6, 8, 12, 16)), ("int", (2, 4, 8, 16, 32, 64))):
         for largura_maos in larguras_maos:
             for extra_maos in (0, 1):
+                inicio_maos = time.time()
                 cfa_maos = CFA(largura_maos, B_max(largura_maos) + extra_maos, tipo_maos)
                 celulas = []
                 for construir_modelo, invariantes in ((chcs_pre, invariantes_pre), (chcs_pos, invariantes_pos)):
                     falhas = valida_modelo(construir_modelo(cfa_maos), invariantes(cfa_maos))
                     assert falhas == ([] if extra_maos == 0 else ["upd_rt→error"])
                     celulas.append("✅ modelo" if not falhas else "❌ " + ", ".join(falhas))
-                linhas_maos.append((tipo_maos, largura_maos, "B_max" + ("+1" if extra_maos else ""), *celulas))
-    mo.md(tabela_md(["tipo", "w", "B", "pré (P)", "pós (Q)"], linhas_maos) + r"""
+                tempos_maos.append(time.time() - inicio_maos)
+                linhas_maos.append((tipo_maos, largura_maos, "B_max" + ("+1" if extra_maos else ""), *celulas,
+                                    f"{tempos_maos[-1]:.2f}"))
+    mo.md(tabela_md(["tipo", "w", "B", "pré (P)", "pós (Q)", "tempo (s)"], linhas_maos) + r"""
 
     Com $B_{\max}$ os dois sistemas têm modelo, o que prova a segurança e a correção parcial
     (`Int` até $w=64$, `BitVec` até $w=16$). Com $B_{\max}+1$ só falha o ramo `upd_rt→error`.
+    """ + f"""
+    Cada linha (construir os dois sistemas e validar as suas cláusulas) demorou no máximo {max(tempos_maos):.2f} s.
     """)
     return
 
@@ -659,15 +714,18 @@ def _(B_max, CFA, bmc_cfa, mo, tabela_md, valida_traco):
             if (tipo_traco, largura_traco) == ("bv", 4):
                 traco_exemplo = traco
     assert traco_exemplo is not None
+    _, (_, _, s_erro, t_erro) = traco_exemplo[-2]     # estado à entrada de upd_rt, antes do erro
+    M_exemplo = 2**4 - 1
+    assert s_erro + t_erro + 2 > M_exemplo and traco_exemplo[-1][0] == "error"
     mo.md(tabela_md(["tipo", "w", "B", "passos", "n", "traço válido"], linhas_tracos) + r"""
 
-    O input que dá erro é sempre $n=B_{\max}(w)$. Para $w=4$ (`bv`), $B=10$, com o estado $(n,r,s,t)$ à entrada_com_erro
+    O input que dá erro é sempre $n=B_{\max}(w)$. Para $w=4$ (`bv`), $B=10$, com o estado $(n,r,s,t)$ à entrada
     de cada local:
 
     """ + tabela_md(["passo", "local", "(n, r, s, t)"],
-                    [(i, f"`{local}`", estado) for i, (local, estado) in enumerate(traco_exemplo)]) + r"""
+                    [(i, f"`{local}`", estado) for i, (local, estado) in enumerate(traco_exemplo)]) + """
 
-    Em `upd_rt` com $s=9,\ t=5$: $t'=7$ e $s+t'=16>M=15$, logo `error`.
+    """ + f"""Em `upd_rt` com $s={s_erro},\\ t={t_erro}$: $t'={t_erro + 2}$ e $s+t'={s_erro + t_erro + 2}>M={M_exemplo}$, logo `error`.
     """)
     return
 
@@ -757,12 +815,12 @@ def _(B_max, CFA, chcs_termina, invariantes_pre, mo, spacer, tabela_md):
                 resposta_termina = spacer(chcs_termina(cfa_termina, dado), 5_000)
                 linhas_termina.append((tipo_termina, largura_termina, "B_max" + ("+1" if extra_termina else ""),
                                        descricao, resposta_termina["res"], f"{resposta_termina['tempo']:.2f}"))
+    sem_sat = [f"`{l[0]}` $w={l[1]}$, {l[2]}, {l[3]}: {l[4]}" for l in linhas_termina if l[4] != "sat"]
     mo.md(tabela_md(["tipo", "w", "B", "invariante P", "resultado", "tempo (s)"], linhas_termina) + r"""
 
-    `sat` significa que $\rho=n-s$ é um ranking válido: o ciclo termina, também com $B_{\max}+1$. A exceção é `bv`
-    com $w=2$ e o invariante dado, em que o Spacer responde `unknown` (limitação do *solver*; o mesmo problema
-    com $P$ por descobrir e com $w=4$ dão `sat`).
-    """)
+    `sat` significa que $\rho=n-s$ é um ranking válido: o ciclo termina, também com $B_{\max}+1$. """
+          + ("Casos sem `sat` (limitação do *solver*, não uma prova de não terminação): " + "; ".join(sem_sat) + "."
+             if sem_sat else "Todos os casos deram `sat`."))
     return
 
 
@@ -789,13 +847,14 @@ def _(B_max, math, mo):
 
 
 @app.cell
-def _(mo):
+def _(mo, resumo_spacer):
     mo.md(r"""
     ## 8. Bónus
 
     **Escala.** A verificação dos modelos à mão (§5) funciona em `Int` com $w=32$ e $w=64$ em tempo desprezável:
-    só se verificam cláusulas, não se procura o invariante. O Spacer não escala: em `BitVec` pela
-    multiplicação ($O(w^2)$ bits por iteração) e em `Int` pela não-linearidade.
+    só se verificam cláusulas, não se procura o invariante. O Spacer não escala. """ + resumo_spacer + r"""
+    A causa provável é a multiplicação em `BitVec` ($O(w^2)$ bits por iteração) e a não-linearidade em `Int`
+    (hipótese, não medida).
 
     **Com sinal (complemento para dois).** O máximo passa a $M_s=2^{w-1}-1$ e $w$ já não tem de ser par. A dedução
     da §1 não usa a paridade, por isso $B_{\max}=\lfloor\sqrt{M_s}\rfloor^2$ (verificado abaixo; os inputs são $n\ge0$).
@@ -827,16 +886,17 @@ def _(B_max, CFA, chcs_pos, chcs_pre, invariantes_pos, invariantes_pre, mo, simu
 
 
 @app.cell
-def _(mo):
+def _(mo, resumo_spacer):
     mo.md(r"""
     ## Conclusões
 
     - O CFA tem seis locais e a guarda de *overflow* em `upd_rt → error`, depois de $t:=t+2$. O mesmo objeto
       serve os dois sistemas de CHCs, o BMC, o interpretador e a terminação.
-    - Spacer: correto em `BitVec` com $w\le4$; `unknown` em `BitVec` com $w\ge6$ e em `Int` (não-linear).
-      Contornado com modelos à mão verificados cláusula a cláusula ($w$ até 64).
+    - Spacer: """ + resumo_spacer + r""" Contornado com modelos à mão verificados cláusula a cláusula ($w$ até 64
+      em `Int`, 16 em `BitVec`).
     - $B_{\max}(w)=(2^{w/2}-1)^2$: seguro com $B_{\max}$ e inseguro com $B_{\max}+1$, com traço concreto revalidado.
-    - Terminação: $\rho=n-s$, provada em CHCs com e sem o invariante da §5.
+    - Terminação: $\rho=n-s$, provada em CHCs com e sem o invariante da §5; os casos em que o Spacer não respondeu
+      estão listados na tabela da §7.
     - Nenhum resultado `unknown` foi usado como prova.
     """)
     return
@@ -857,7 +917,7 @@ def _(mo):
     **Declaração de responsabilidade:** *Nos, Luis Martins e Lucas Ferreira, assumimos a responsabilidade por todo o conteúdo deste notebook. Consideramos que o uso da IA foi ético e respeitou os princípios de integridade académica.*
     
     **Links de referência:** 
-    -    [ChatGPT](https://chatgpt.com/share/6b0eecc8-673c-83eb-9d85-0a494bff94f2), 
+    -    [ChatGPT](https://chatgpt.com/share/6b0eecc8-673c-83eb-9d85-0a494bff94f2)
     """)
     return
 
