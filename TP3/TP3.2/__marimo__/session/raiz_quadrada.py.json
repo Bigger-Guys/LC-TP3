@@ -1,0 +1,253 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.24.2",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "ebfe6d90c82d85c36e837adb256c287e",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "450e1773578a669577bd61730ccc551a",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"trabalho-pratico-3-exercicio-2-raiz-quadrada-inteira\">Trabalho Pr\u00e1tico 3 \u2014 Exerc\u00edcio 2: Raiz quadrada inteira</h1>\n<div class=\"language-python codehilite\"><pre><span></span><code><span class=\"n\">INPUT</span>  <span class=\"n\">n</span>\n<span class=\"n\">assume</span> <span class=\"mi\">0</span> <span class=\"o\">&lt;=</span> <span class=\"n\">n</span> <span class=\"o\">&lt;</span> <span class=\"n\">B</span>\n<span class=\"n\">r</span><span class=\"p\">,</span> <span class=\"n\">s</span><span class=\"p\">,</span> <span class=\"n\">t</span> <span class=\"o\">=</span> <span class=\"mi\">0</span><span class=\"p\">,</span> <span class=\"mi\">1</span><span class=\"p\">,</span> <span class=\"mi\">1</span>\n<span class=\"k\">while</span> <span class=\"n\">s</span> <span class=\"o\">&lt;=</span> <span class=\"n\">n</span><span class=\"p\">:</span>\n    <span class=\"n\">r</span><span class=\"p\">,</span> <span class=\"n\">t</span> <span class=\"o\">=</span> <span class=\"n\">r</span> <span class=\"o\">+</span> <span class=\"mi\">1</span><span class=\"p\">,</span> <span class=\"n\">t</span> <span class=\"o\">+</span> <span class=\"mi\">2</span>\n    <span class=\"n\">s</span> <span class=\"o\">=</span> <span class=\"n\">s</span> <span class=\"o\">+</span> <span class=\"n\">t</span>\n<span class=\"n\">OUTPUT</span> <span class=\"n\">r</span>\n<span class=\"k\">assert</span> <span class=\"n\">r</span><span class=\"o\">^</span><span class=\"mi\">2</span> <span class=\"o\">&lt;=</span> <span class=\"n\">n</span> <span class=\"o\">&lt;</span> <span class=\"p\">(</span><span class=\"n\">r</span><span class=\"o\">+</span><span class=\"mi\">1</span><span class=\"p\">)</span><span class=\"o\">^</span><span class=\"mi\">2</span>\n</code></pre></div>\n<span class=\"paragraph\">Vari\u00e1veis sem sinal de <marimo-tex class=\"arithmatex\">||(w||)</marimo-tex> bits (<marimo-tex class=\"arithmatex\">||(w||)</marimo-tex> par), <marimo-tex class=\"arithmatex\">||(M = 2^w-1||)</marimo-tex>. O estado de erro \u00e9 o <em>overflow</em> de <marimo-tex class=\"arithmatex\">||(s+t||)</marimo-tex>\n(<marimo-tex class=\"arithmatex\">||(s+t&gt;M||)</marimo-tex>, com o valor de <marimo-tex class=\"arithmatex\">||(t||)</marimo-tex> j\u00e1 atualizado). Propriedades: corre\u00e7\u00e3o parcial, seguran\u00e7a e termina\u00e7\u00e3o.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "a6846063f34897631e97b8d7d91c4a99",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"1-matematica-do-programa\">1. Matem\u00e1tica do programa</h2>\n<span class=\"paragraph\"><strong>Invariante.</strong> Depois de <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> itera\u00e7\u00f5es: <marimo-tex class=\"arithmatex\">||(r=k||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(t=2k+1||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(s=(k+1)^2||)</marimo-tex>.\nPasso: <marimo-tex class=\"arithmatex\">||(t'=2k+3||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(s'=(k+1)^2+2k+3=(k+2)^2||)</marimo-tex>.\n\u00c0 sa\u00edda do ciclo <marimo-tex class=\"arithmatex\">||(s=(r+1)^2&gt;n||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(r^2||)</marimo-tex> \u00e9 o valor anterior de <marimo-tex class=\"arithmatex\">||(s||)</marimo-tex>, logo <marimo-tex class=\"arithmatex\">||(r^2\\le n||)</marimo-tex>: vale a p\u00f3s-condi\u00e7\u00e3o.</span>\n<span class=\"paragraph\"><strong><marimo-tex class=\"arithmatex\">||(B_{\\max}||)</marimo-tex>.</strong> A itera\u00e7\u00e3o <marimo-tex class=\"arithmatex\">||(j||)</marimo-tex> s\u00f3 corre se <marimo-tex class=\"arithmatex\">||(j^2\\le n||)</marimo-tex> e calcula <marimo-tex class=\"arithmatex\">||(s'=(j+1)^2||)</marimo-tex>. H\u00e1 erro nessa itera\u00e7\u00e3o sse\n<marimo-tex class=\"arithmatex\">||((j+1)^2&gt;2^w-1||)</marimo-tex>. Com <marimo-tex class=\"arithmatex\">||(w=2q||)</marimo-tex>, isso acontece sse <marimo-tex class=\"arithmatex\">||(j\\ge 2^q-1||)</marimo-tex>. O menor <marimo-tex class=\"arithmatex\">||(n||)</marimo-tex> com erro \u00e9 <marimo-tex class=\"arithmatex\">||((2^q-1)^2||)</marimo-tex>, logo</span>\n<marimo-tex class=\"arithmatex\">||[B_{\\max}(w)=\\big(2^{w/2}-1\\big)^2 .||]</marimo-tex><span class=\"paragraph\">Com <marimo-tex class=\"arithmatex\">||(B_{\\max}||)</marimo-tex> n\u00e3o h\u00e1 erro; com <marimo-tex class=\"arithmatex\">||(B_{\\max}+1||)</marimo-tex> o input <marimo-tex class=\"arithmatex\">||(n=B_{\\max}||)</marimo-tex> \u00e9 permitido e d\u00e1 erro.\nPara qualquer m\u00e1ximo <marimo-tex class=\"arithmatex\">||(M||)</marimo-tex> (b\u00f3nus) a f\u00f3rmula generaliza-se para <marimo-tex class=\"arithmatex\">||(\\lfloor\\sqrt M\\rfloor^2||)</marimo-tex>.</span>\n<span class=\"paragraph\"><strong>Outras opera\u00e7\u00f5es.</strong> Nos estados acess\u00edveis <marimo-tex class=\"arithmatex\">||(r&lt;t\\le s\\le n||)</marimo-tex>. Logo <code>r+1</code> e <code>t+2</code> n\u00e3o d\u00e3o a volta;\nse <marimo-tex class=\"arithmatex\">||(t+2&gt;M||)</marimo-tex> ent\u00e3o <marimo-tex class=\"arithmatex\">||(s+t&gt;M||)</marimo-tex> e o erro \u00e9 detetado primeiro.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "c593f5cbe5a4be95af60199e96ce26c0",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "804f6550fae89fc7642bc1658c826be8",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "6cc7b49c947e51b9d17a4fe1577df6a2",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "9e65d4955b5e12435af981950ee1b83f",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"2-o-cfa\">2. O CFA</h2>\n<span class=\"paragraph\">Locais: <code>system</code>, <code>do</code>, <code>upd_rt</code>, <code>upd_s</code>, <code>stop</code>, <code>error</code>. A guarda de <em>overflow</em> est\u00e1 no ramo\n<code>upd_rt \u2192 error</code> e usa o <marimo-tex class=\"arithmatex\">||(t||)</marimo-tex> j\u00e1 atualizado; <code>s := s+t</code> est\u00e1 noutro local (<code>upd_s</code>) para a ordem das\natribui\u00e7\u00f5es ficar expl\u00edcita.</span>\n<table>\n<thead>\n<tr>\n<th>local</th>\n<th><marimo-tex class=\"arithmatex\">||(\\mathsf T_\\ell||)</marimo-tex></th>\n<th>ramos</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>system</code></td>\n<td><marimo-tex class=\"arithmatex\">||(0\\le n'&lt;B,\\ r'=0,\\ s'=1,\\ t'=1||)</marimo-tex></td>\n<td>\u2192 <code>do</code> (True)</td>\n</tr>\n<tr>\n<td><code>do</code></td>\n<td>identidade</td>\n<td>\u2192 <code>upd_rt</code> (<marimo-tex class=\"arithmatex\">||(s\\le n||)</marimo-tex>), \u2192 <code>stop</code> (<marimo-tex class=\"arithmatex\">||(s&gt;n||)</marimo-tex>)</td>\n</tr>\n<tr>\n<td><code>upd_rt</code></td>\n<td><marimo-tex class=\"arithmatex\">||(r'=r+1,\\ t'=t+2||)</marimo-tex></td>\n<td>\u2192 <code>error</code> (<marimo-tex class=\"arithmatex\">||(s+t&gt;M||)</marimo-tex>), \u2192 <code>upd_s</code> (<marimo-tex class=\"arithmatex\">||(s+t\\le M||)</marimo-tex>)</td>\n</tr>\n<tr>\n<td><code>upd_s</code></td>\n<td><marimo-tex class=\"arithmatex\">||(s'=s+t||)</marimo-tex></td>\n<td>\u2192 <code>do</code> (True)</td>\n</tr>\n<tr>\n<td><code>stop</code>, <code>error</code></td>\n<td>identidade</td>\n<td>terminais</td>\n</tr>\n</tbody>\n</table>\n<div class=\"language-ecl codehilite\"><pre><span></span><code><span class=\"n\">flowchart</span><span class=\"w\"> </span><span class=\"n\">LR</span>\n<span class=\"w\">    </span><span class=\"n\">system</span><span class=\"w\"> </span><span class=\"o\">--&gt;</span><span class=\"w\"> </span><span class=\"n\">do</span>\n<span class=\"w\">    </span><span class=\"n\">do</span><span class=\"w\"> </span><span class=\"o\">--&gt;|</span><span class=\"s\">\"s \u2264 n\"</span><span class=\"o\">|</span><span class=\"w\"> </span><span class=\"n\">upd_rt</span>\n<span class=\"w\">    </span><span class=\"n\">do</span><span class=\"w\"> </span><span class=\"o\">--&gt;|</span><span class=\"s\">\"s &gt; n\"</span><span class=\"o\">|</span><span class=\"w\"> </span><span class=\"n\">stop</span>\n<span class=\"w\">    </span><span class=\"n\">upd_rt</span><span class=\"w\"> </span><span class=\"o\">--&gt;|</span><span class=\"s\">\"s+t \u2264 M\"</span><span class=\"o\">|</span><span class=\"w\"> </span><span class=\"n\">upd_s</span>\n<span class=\"w\">    </span><span class=\"n\">upd_rt</span><span class=\"w\"> </span><span class=\"o\">--&gt;|</span><span class=\"s\">\"s+t &gt; M\"</span><span class=\"o\">|</span><span class=\"w\"> </span><span class=\"nf\">error</span>\n<span class=\"w\">    </span><span class=\"n\">upd_s</span><span class=\"w\"> </span><span class=\"o\">--&gt;</span><span class=\"w\"> </span><span class=\"n\">do</span>\n</code></pre></div>\n<span class=\"paragraph\"><strong>Tipos.</strong> <code>\"int\"</code>: inteiros matem\u00e1ticos. <code>\"bv\"</code>: vetores de <marimo-tex class=\"arithmatex\">||(w+2||)</marimo-tex> bits com o teste expl\u00edcito <marimo-tex class=\"arithmatex\">||(s+t&gt;M||)</marimo-tex>.\nEscolheram-se os bits extra em vez de <code>BVAddNoOverflow</code>: nos estados acess\u00edveis <marimo-tex class=\"arithmatex\">||(s,t\\le M+2||)</marimo-tex>, logo\n<marimo-tex class=\"arithmatex\">||(s+t&lt;2^{w+2}||)</marimo-tex> e nada d\u00e1 a volta antes do teste. Na p\u00f3s-condi\u00e7\u00e3o, <marimo-tex class=\"arithmatex\">||(r^2||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||((r+1)^2||)</marimo-tex> calculam-se depois de\n<code>ZeroExt</code> para <marimo-tex class=\"arithmatex\">||(2W+1||)</marimo-tex> bits (<marimo-tex class=\"arithmatex\">||(W||)</marimo-tex> = largura das vari\u00e1veis). Todas as compara\u00e7\u00f5es s\u00e3o sem sinal.</span>\n<span class=\"paragraph\"><strong><code>wp</code>.</strong> <marimo-tex class=\"arithmatex\">||(\\mathsf{wp}_\\ell(Q)\\equiv\\forall\\mathsf X'\\cdot\\mathsf T_\\ell\\to Q(\\mathsf X')||)</marimo-tex>: substitui\u00e7\u00e3o para\natribui\u00e7\u00f5es; em <code>system</code> um <marimo-tex class=\"arithmatex\">||(\\forall n'||)</marimo-tex>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "decf0f163a86c896cabf1c17362895e9",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "10b17d25dc348359cbf441fffe181ec8",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "9d07e61824fb2fdfb0be5e374473ad0d",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "cb02dcada30e1c923e4fdee3e2b98b2c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"3-os-dois-sistemas-de-chcs\">3. Os dois sistemas de CHCs</h2>\n<span class=\"paragraph\"><marimo-tex class=\"arithmatex\">||(\\mathsf{sw}_{\\ell,\\ell'}||)</marimo-tex> \u00e9 a guarda do ramo. Com <marimo-tex class=\"arithmatex\">||(\\varphi\\equiv r^2\\le n&lt;(r+1)^2||)</marimo-tex>:</span>\n<span class=\"paragraph\"><strong>Pr\u00e9-condi\u00e7\u00f5es</strong> (<marimo-tex class=\"arithmatex\">||(P_\\ell||)</marimo-tex>: estado \u00e0 entrada de <marimo-tex class=\"arithmatex\">||(\\ell||)</marimo-tex>; guarda avaliada em <marimo-tex class=\"arithmatex\">||(\\mathsf X'||)</marimo-tex>):\n$<marimo-tex class=\"arithmatex\">||(P_{\\mathsf{system}}(\\mathsf X)\\qquad\n  P_\\ell(\\mathsf X)\\land\\mathsf T_\\ell(\\mathsf X,\\mathsf X')\\land\\mathsf{sw}_{\\ell,\\ell'}(\\mathsf X')\\to P_{\\ell'}(\\mathsf X')||)</marimo-tex>$</span>\n<marimo-tex class=\"arithmatex\">||[P_{\\mathsf{stop}}\\land\\neg\\varphi\\to\\bot\\qquad P_{\\mathsf{error}}\\to\\bot||]</marimo-tex><span class=\"paragraph\"><strong>P\u00f3s-condi\u00e7\u00f5es</strong> (<marimo-tex class=\"arithmatex\">||(Q_\\ell||)</marimo-tex>: estado \u00e0 sa\u00edda de <marimo-tex class=\"arithmatex\">||(\\ell||)</marimo-tex>; guarda avaliada em <marimo-tex class=\"arithmatex\">||(\\mathsf X||)</marimo-tex>):\n$<marimo-tex class=\"arithmatex\">||(\\mathsf T_{\\mathsf{system}}(\\mathsf X,\\mathsf X')\\to Q_{\\mathsf{system}}(\\mathsf X')\\qquad\n  Q_\\ell(\\mathsf X)\\land\\mathsf{sw}_{\\ell,\\ell'}(\\mathsf X)\\land\\mathsf T_{\\ell'}(\\mathsf X,\\mathsf X')\\to Q_{\\ell'}(\\mathsf X')||)</marimo-tex>$</span>\n<marimo-tex class=\"arithmatex\">||[Q_{\\mathsf{stop}}\\land\\neg\\varphi\\to\\bot\\qquad Q_{\\mathsf{error}}\\to\\bot||]</marimo-tex><span class=\"paragraph\">A cl\u00e1usula do segundo sistema equivale a <marimo-tex class=\"arithmatex\">||(Q_\\ell\\land\\mathsf{sw}_{\\ell,\\ell'}\\to\\mathsf{wp}_{\\ell'}(Q_{\\ell'})||)</marimo-tex>.\n<code>sat</code> (modelo) \u21d2 <code>error</code> inacess\u00edvel e p\u00f3s-condi\u00e7\u00e3o v\u00e1lida; <code>unsat</code> \u21d2 h\u00e1 um tra\u00e7o do CFA at\u00e9 <code>error</code> ou\na <code>stop</code> com <marimo-tex class=\"arithmatex\">||(\\neg\\varphi||)</marimo-tex> (o contra-exemplo \u00e9 dado pelo BMC do CFA, na \u00a76).\nUm modelo do Spacer \u00e9 validado substituindo os predicados em cada cl\u00e1usula e verificando que \u00e9 v\u00e1lida.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "emfo",
+      "code_hash": "2fb9ad54aa70605bacb90be4548c2de7",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "8fd72f4ca5ac37a32a1832421aeaa644",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "6a3c8e010019cd9b6b8ca268160b9b8d",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"4-spacer-com-bitvec-e-com-int\">4. Spacer com <code>BitVec</code> e com <code>Int</code></h2>\n<span class=\"paragraph\">Para cada configura\u00e7\u00e3o resolvem-se os dois sistemas com <marimo-tex class=\"arithmatex\">||(B=B_{\\max}||)</marimo-tex> (esperado <code>sat</code>) e com\n<marimo-tex class=\"arithmatex\">||(B=B_{\\max}+1||)</marimo-tex> (esperado <code>unsat</code>). Os modelos <code>sat</code> s\u00e3o revalidados cl\u00e1usula a cl\u00e1usula.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "dfe35c100434091105b2cc40cbed2099",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "f962f8ae92fa7d9c0c4c79e094b7b877",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"5-modelos-escritos-a-mao\">5. Modelos escritos \u00e0 m\u00e3o</h2>\n<span class=\"paragraph\">Com <marimo-tex class=\"arithmatex\">||(c=2^{w/2}-1||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(B=c^2||)</marimo-tex>, o invariante do ciclo (\u00a71) \u00e9</span>\n<marimo-tex class=\"arithmatex\">||[I_{do}\\equiv 0\\le n&lt;B\\land r\\ge0\\land s=(r+1)^2\\land t=2r+1\\land r^2\\le n .||]</marimo-tex><table>\n<thead>\n<tr>\n<th>local</th>\n<th><marimo-tex class=\"arithmatex\">||(P_\\ell||)</marimo-tex> (entrada)</th>\n<th><marimo-tex class=\"arithmatex\">||(Q_\\ell||)</marimo-tex> (sa\u00edda)</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>system</code></td>\n<td>True</td>\n<td><marimo-tex class=\"arithmatex\">||(0\\le n&lt;B\\land r=0\\land s=1\\land t=1||)</marimo-tex></td>\n</tr>\n<tr>\n<td><code>do</code></td>\n<td><marimo-tex class=\"arithmatex\">||(I_{do}||)</marimo-tex></td>\n<td><marimo-tex class=\"arithmatex\">||(I_{do}||)</marimo-tex></td>\n</tr>\n<tr>\n<td><code>upd_rt</code></td>\n<td><marimo-tex class=\"arithmatex\">||(I_{do}\\land s\\le n||)</marimo-tex></td>\n<td><marimo-tex class=\"arithmatex\">||(0\\le n&lt;B\\land s=r^2\\land t=2r+1\\land r\\ge1\\land r^2\\le n||)</marimo-tex></td>\n</tr>\n<tr>\n<td><code>upd_s</code></td>\n<td><marimo-tex class=\"arithmatex\">||(0\\le n&lt;B\\land s=r^2\\land t=2r+1\\land r\\ge1\\land r^2\\le n\\land s+t\\le M||)</marimo-tex></td>\n<td><marimo-tex class=\"arithmatex\">||(I_{do}\\land r\\ge1\\land s\\le M||)</marimo-tex></td>\n</tr>\n<tr>\n<td><code>stop</code></td>\n<td><marimo-tex class=\"arithmatex\">||(I_{do}\\land s&gt;n||)</marimo-tex></td>\n<td><marimo-tex class=\"arithmatex\">||(I_{do}\\land s&gt;n||)</marimo-tex></td>\n</tr>\n<tr>\n<td><code>error</code></td>\n<td>False</td>\n<td>False</td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\"><code>error</code> pode ser <code>False</code> porque <marimo-tex class=\"arithmatex\">||((r+1)^2\\le n&lt;c^2\\Rightarrow r+2\\le c\\Rightarrow(r+2)^2\\le c^2\\le M||)</marimo-tex>:\n\u00e9 aqui que <marimo-tex class=\"arithmatex\">||(B\\le B_{\\max}||)</marimo-tex> \u00e9 usado. Com <marimo-tex class=\"arithmatex\">||(B_{\\max}+1||)</marimo-tex> falha exatamente a cl\u00e1usula <code>upd_rt\u2192error</code>.\nEm <code>stop</code>, <marimo-tex class=\"arithmatex\">||(I_{do}\\land s&gt;n||)</marimo-tex> d\u00e1 <marimo-tex class=\"arithmatex\">||(r^2\\le n&lt;(r+1)^2||)</marimo-tex>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "546816e102e5a5473b76b9ea48c917b4",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "008db8850d6a56bd64d00c1a8b39ad32",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "d8c3b199a2176c6234dbd7a0e175db62",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"6-o-maior-b-seguro\">6. O maior <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> seguro</h2>\n<ul>\n<li><strong>Seguran\u00e7a com <marimo-tex class=\"arithmatex\">||(B=B_{\\max}(w)||)</marimo-tex>:</strong> o sistema de CHCs tem modelo (Spacer para <code>BitVec</code> <marimo-tex class=\"arithmatex\">||(w=2,4||)</marimo-tex>; modelos \u00e0 m\u00e3o\n  para os restantes <marimo-tex class=\"arithmatex\">||(w||)</marimo-tex>, \u00a75).</li>\n<li><strong>Inseguran\u00e7a com <marimo-tex class=\"arithmatex\">||(B_{\\max}+1||)</marimo-tex>:</strong> um tra\u00e7o do CFA at\u00e9 <code>error</code> mostra que n\u00e3o h\u00e1 modelo (um modelo teria de\n  conter o estado final em <marimo-tex class=\"arithmatex\">||(P_{\\mathsf{error}}||)</marimo-tex>, que \u00e9 <code>False</code>). O tra\u00e7o \u00e9 encontrado por BMC sobre o CFA e\n  revalidado com <code>valida_traco</code>.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "e7e41d36f486b084ab28bfc22d782ab5",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "16245850eb14786488188278045103d7",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": "ed90e7d9ed30726839d435c9033aa14d",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "4976607dac0e8ea7f0a3b71437f34e84",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"7-terminacao\">7. Termina\u00e7\u00e3o</h2>\n<span class=\"paragraph\"><strong>Ranking:</strong> <marimo-tex class=\"arithmatex\">||(\\rho(\\mathsf X)=n-s||)</marimo-tex>. Em todo o estado acess\u00edvel de <code>do</code> com <marimo-tex class=\"arithmatex\">||(s\\le n||)</marimo-tex> e para o estado <marimo-tex class=\"arithmatex\">||(\\mathsf X'||)</marimo-tex>\n\u00e0 volta de uma itera\u00e7\u00e3o sem erro:</span>\n<marimo-tex class=\"arithmatex\">||[\\rho(\\mathsf X)\\ge0,\\qquad\\rho(\\mathsf X')&lt;\\rho(\\mathsf X).||]</marimo-tex><span class=\"paragraph\">Uma execu\u00e7\u00e3o infinita passaria infinitas vezes por <code>do</code> com <marimo-tex class=\"arithmatex\">||(s\\le n||)</marimo-tex>, e os valores de <marimo-tex class=\"arithmatex\">||(\\rho||)</marimo-tex> seriam uma\nsequ\u00eancia estritamente decrescente de inteiros <marimo-tex class=\"arithmatex\">||(\\ge0||)</marimo-tex>, o que n\u00e3o existe. Aqui <marimo-tex class=\"arithmatex\">||(\\rho\\ge0||)</marimo-tex> porque <marimo-tex class=\"arithmatex\">||(s\\le n||)</marimo-tex>, e\n<marimo-tex class=\"arithmatex\">||(\\rho(\\mathsf X')=n-s-t'||)</marimo-tex> com <marimo-tex class=\"arithmatex\">||(t'=t+2\\ge3||)</marimo-tex>. S\u00f3 \u00e9 preciso o invariante linear <marimo-tex class=\"arithmatex\">||(t\\ge1||)</marimo-tex>.</span>\n<span class=\"paragraph\"><strong>CHCs</strong> com um predicado auxiliar <marimo-tex class=\"arithmatex\">||(R_\\ell(\\mathsf X,\\rho_0)||)</marimo-tex> que guarda <marimo-tex class=\"arithmatex\">||(\\rho||)</marimo-tex> \u00e0 entrada da itera\u00e7\u00e3o\n(<marimo-tex class=\"arithmatex\">||(P_{do}||)</marimo-tex> \u00e9 o invariante da \u00a75, ou fica por descobrir):\n$<marimo-tex class=\"arithmatex\">||(\\begin{aligned}\n&amp;P_{do}\\land s\\le n\\to R_{\\mathsf{rt}}(\\mathsf X,\\rho(\\mathsf X)) &amp;&amp;\nP_{do}\\land s\\le n\\land\\rho&lt;0\\to\\bot\\\\\n&amp;R_{\\mathsf{rt}}(\\mathsf X,\\rho_0)\\land\\mathsf T_{\\mathsf{upd\\_rt}}\\land\\mathsf{sw}_{\\mathsf{rt},\\mathsf{upd\\_s}}(\\mathsf X')\\to R_{\\mathsf s}(\\mathsf X',\\rho_0) &amp;&amp;\nR_{\\mathsf s}(\\mathsf X,\\rho_0)\\land\\mathsf T_{\\mathsf{upd\\_s}}\\to R_{\\mathsf{do}}(\\mathsf X',\\rho_0)\\\\\n&amp;R_{\\mathsf{do}}(\\mathsf X,\\rho_0)\\land\\neg(\\rho(\\mathsf X)&lt;\\rho_0)\\to\\bot\n\\end{aligned}||)</marimo-tex>$\nUm modelo prova a termina\u00e7\u00e3o, para qualquer <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> (as execu\u00e7\u00f5es com erro acabam em <code>error</code>).</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "bd7982138113234f037ee81b996edc06",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "ZBYS",
+      "code_hash": "64b9138c3a1bae25924802673f7fe7b9",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "aLJB",
+      "code_hash": "02250a734dfefdc031061706e0c84ce0",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "nHfw",
+      "code_hash": "5359e8760f48a590c4979db6b2f1b83b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"8-bonus\">8. B\u00f3nus</h2>\n<span class=\"paragraph\"><strong>Escala.</strong> A verifica\u00e7\u00e3o dos modelos \u00e0 m\u00e3o (\u00a75) funciona em <code>Int</code> com <marimo-tex class=\"arithmatex\">||(w=32||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(w=64||)</marimo-tex> em tempo desprez\u00e1vel:\ns\u00f3 se verificam cl\u00e1usulas, n\u00e3o se procura o invariante. O Spacer n\u00e3o escala: em <code>BitVec</code> pela\nmultiplica\u00e7\u00e3o (<marimo-tex class=\"arithmatex\">||(O(w^2)||)</marimo-tex> bits por itera\u00e7\u00e3o) e em <code>Int</code> pela n\u00e3o-linearidade.</span>\n<span class=\"paragraph\"><strong>Com sinal (complemento para dois).</strong> O m\u00e1ximo passa a <marimo-tex class=\"arithmatex\">||(M_s=2^{w-1}-1||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(w||)</marimo-tex> j\u00e1 n\u00e3o tem de ser par. A dedu\u00e7\u00e3o\nda \u00a71 n\u00e3o usa a paridade, por isso <marimo-tex class=\"arithmatex\">||(B_{\\max}=\\lfloor\\sqrt{M_s}\\rfloor^2||)</marimo-tex> (verificado abaixo; os inputs s\u00e3o <marimo-tex class=\"arithmatex\">||(n\\ge0||)</marimo-tex>).</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "xXTn",
+      "code_hash": "518cc8cfea146e8269632c6f6e5061f0",
+      "outputs": [],
+      "console": []
+    },
+    {
+      "id": "AjVT",
+      "code_hash": "974f4017ba404216ee978fc8e4bf8c51",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"conclusoes\">Conclus\u00f5es</h2>\n<ul>\n<li>O CFA tem seis locais e a guarda de <em>overflow</em> em <code>upd_rt \u2192 error</code>, depois de <marimo-tex class=\"arithmatex\">||(t:=t+2||)</marimo-tex>. O mesmo objeto\n  serve os dois sistemas de CHCs, o BMC, o interpretador e a termina\u00e7\u00e3o.</li>\n<li>Spacer: correto em <code>BitVec</code> com <marimo-tex class=\"arithmatex\">||(w\\le4||)</marimo-tex>; <code>unknown</code> em <code>BitVec</code> com <marimo-tex class=\"arithmatex\">||(w\\ge6||)</marimo-tex> e em <code>Int</code> (n\u00e3o-linear).\n  Contornado com modelos \u00e0 m\u00e3o verificados cl\u00e1usula a cl\u00e1usula (<marimo-tex class=\"arithmatex\">||(w||)</marimo-tex> at\u00e9 64).</li>\n<li><marimo-tex class=\"arithmatex\">||(B_{\\max}(w)=(2^{w/2}-1)^2||)</marimo-tex>: seguro com <marimo-tex class=\"arithmatex\">||(B_{\\max}||)</marimo-tex> e inseguro com <marimo-tex class=\"arithmatex\">||(B_{\\max}+1||)</marimo-tex>, com tra\u00e7o concreto revalidado.</li>\n<li>Termina\u00e7\u00e3o: <marimo-tex class=\"arithmatex\">||(\\rho=n-s||)</marimo-tex>, provada em CHCs com e sem o invariante da \u00a75.</li>\n<li>Nenhum resultado <code>unknown</code> foi usado como prova.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}
